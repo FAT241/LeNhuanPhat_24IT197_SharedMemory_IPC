@@ -1,80 +1,68 @@
+# Do an: Implement and Demo for Shared Memory in IPC
 
- n: Implement and Demo for Shared Memory in IPC
-Sinh vin thc hin: L Nhun Pht
-MSSV: 24IT197
-Mn hc: Lp trnh nng cao trong mi trng UNIX (Advanced Programming in the UNIX Environment)
+**Sinh vien thuc hien:** Le Nhuan Phat
+**MSSV:** 24IT197
+**Mon hoc:** Lap trinh nang cao trong moi truong UNIX (Advanced Programming in the UNIX Environment)
 
-1. Gii thiu bi ton
- ti m phng mt h thng t v xem phim (Flash Sale) thc t. Trong h thng ny, hng ngn khch hng (c m phng bng cc tin trnh c lp) c th cng lc gi yu cu mua mt ch ngi.
+## 1. Gioi thieu bai toan
+De tai mo phong mot he thong **Dat ve xem phim (Flash Sale)** thuc te. Trong he thong nay, hang ngan khach hang (duoc mo phong bang cac tien trinh doc lap) co the cung luc gui yeu cau mua mot cho ngoi.
 
-Mc tiu ca bi ton l lm sao  cc tin trnh ny c th chia s trng thi ca 50 gh ngi vi tc  nhanh nht, nhng ng thi phi ngn chn trit  li "Bn l" (Over-booking / Race Condition) - tc l 1 chic gh khng th b bn cho 2 ngi khc nhau trong cng mt thi im.
+Muc tieu cua bai toan la lam sao cac tien trinh nay co the chia se trang thai cua 50 ghe ngoi voi toc do nhanh nhat, nhung dong thoi phai ngan chan triet de loi **"Ban lo" (Over-booking / Race Condition)** - tuc la 1 chiec ghe khong the bi ban cho 2 nguoi khac nhau trong cung mot thoi diem.
 
-2. Kin trc v C ch hot ng
-D n s dng 2 c ch ct li ca IPC (Inter-Process Communication):
+## 2. Kien truc va Co che hoat dong
+Du an su dung 2 co che cot loi cua IPC (Inter-Process Communication):
 
-B nh dng chung (POSIX Shared Memory - /cinema_shm):
+*   **Bo nho dung chung (POSIX Shared Memory - /cinema_shm):**
+    *   Chua mot mang 50 so nguyen `int seats[50]` dai dien cho 50 ghe.
+    *   Trang thai `0` la ghe trong, `1` la ghe da duoc dat.
+    *   Nho Shared Memory, tat ca cac tien trinh deu doc/ghi truc tiep tren cung mot vung RAM ma khong can copy du lieu qua lai Kernel. Toc do truy xuat dat muc toi da (zero-copy).
+*   **Den hieu (POSIX Semaphore - /cinema_sem):**
+    *   Dong vai tro nhu mot "o khoa" (Mutex).
+    *   Chi co duy nhat 1 tien trinh duoc phep di vao vung nguy hiem (Critical Section) de kiem tra va cap nhat trang thai ghe tai mot thoi diem. Cac tien trinh khac phai xep hang doi.
 
-Cha mt mng 50 s nguyn int seats[50] i din cho 50 gh.
-
-Trng thi 0 l gh trng, 1 l gh  c t.
-
-Nh Shared Memory, tt c cc tin trnh u c/ghi trc tip trn cng mt vng RAM m khng cn copy d liu qua li Kernel. Tc  truy xut t mc ti a (zero-copy).
-
-n hiu (POSIX Semaphore - /cinema_sem):
-
-ng vai tr nh mt " kha" (Mutex).
-
-Ch c duy nht 1 tin trnh c php i vo vng nguy him (Critical Section)  kim tra v cp nht trng thi gh ti mt thi im. Cc tin trnh khc phi xp hng i.
-
-3. Cu trc th mc
-text
+## 3. Cau truc thu muc
+```text
 .
- Makefile          # File cu hnh bin dch t ng
- init_cinema.c     # Chng trnh khkhi to vng nh chung v 50 gh trng
- book_ticket.c     # Chng trnh t v (hin th s  gh v x l ng b)
- README.md         # Ti liu hng dn d n
-4. Lung hot ng ca chng trnh
-init_cinema: KhKhi to vng nh chung, gn ton b 50 gh v trng thi trng (0) v to Semaphore.
+ Makefile          # File cau hinh bien dich tu dong
+ init_cinema.c     # Chuong trinh khoi tao vung nho chung va 50 ghe trong
+ book_ticket.c     # Chuong trinh dat ve (hien thi so do ghe va xu ly dong bo)
+ README.md         # Tai lieu huong dan du an
+```
 
-book_ticket: Khch hng khkhi chy chng trnh, s  50 gh s hin ra (gh trng in s, gh  t in ch X).
+## 4. Luong hoat dong cua chuong trinh
+1.  `init_cinema`: Khoi tao vung nho chung, gan toan bo 50 ghe ve trang thai trong (0) va tao Semaphore.
+2.  `book_ticket`: Khach hang khoi chay chuong trinh, so do 50 ghe se hien ra (ghe trong in so, ghe da dat in chu `X`).
+3.  Khach hang nhap so ghe muon mua. Chuong trinh goi `sem_wait()` de khoa he thong lai.
+4.  Chuong trinh kiem tra trang thai ghe trong Shared Memory:
+    *   Neu trong: Cap nhat thanh `1` (da dat), in ra thong bao THANH CONG.
+    *   Neu da dat: In ra thong bao THAT BAI.
+5.  Chuong trinh goi `sem_post()` de mo khoa cho cac tien trinh khac vao, sau do ve lai so do ghe moi nhat.
 
-Khch hng nhp s gh mun mua. Chng trnh gi sem_wait()  kha h thng li.
-
-Chng trnh kim tra trng thi gh trong Shared Memory:
-
-Nu trng: Cp nht thnh 1 ( t), in ra thng bo THNH CNG.
-
-Nu  t: In ra thng bo THT BI.
-
-Chng trnh gi sem_post()  mm kha cho cc tin trnh khc vo, sau  v li s  gh mi nht.
-
-5. Hng dn bin dch v Demo
-Bc 1: Bin dch
-S dng Makefile  bin dch ton b d n:
-
-bash
+## 5. Huong dan bien dich va Demo
+**Buoc 1: Bien dich**
+Su dung Makefile de bien dich toan bo du an:
+```bash
 make
-Bc 2: KhKhi to rp phim
-Chy lnh sau  to 50 gh trng trong b nh:
+```
 
-bash
+**Buoc 2: Khoi tao rap phim**
+Chay lenh sau de tao 50 ghe trong trong bo nho:
+```bash
 ./init_cinema
-Bc 3: Demo t v (Chng tranh chp)
+```
 
-MM 3 ca s Terminal (CMD) khc nhau.
+**Buoc 3: Demo dat ve (Chong tranh chap)**
+1. Mo 3 cua so Terminal (CMD) khac nhau.
+2. O ca 3 cua so, cung chay lenh:
+   ```bash
+   ./book_ticket
+   ```
+3. Ca 3 cua so cung nhap mot so ghe (vi du: `10`) va an Enter cung luc.
+4. **Ket qua:** Do co Semaphore khoa lai, chi duy nhat 1 cua so dat ve thanh cong (`[THANH CONG]`). 2 cua so con lai se bi block (cho) cho den khi cua so kia dat xong, sau do kiem tra thay ghe da bi doi sang `[ X]` nen se bao `[THAT BAI]`.
 
- c 3 ca s, cng chy lnh:
+## 6. Ket luan
+*   **Shared Memory** la co che IPC co toc do nhanh nhat do cac tien trinh chia se chung vung nho vat ly.
+*   Tuy nhien, vi cac tien trinh truy cap dong thoi, bat buoc phai su dung **Semaphore** de dong bo hoa, bao ve du lieu, tranh hien tuong tranh chap (Race Condition) lam hong du lieu he thong.
 
-bash
-./book_ticket
-C 3 ca s cng nhp mt s gh (v d: 10) v n Enter cng lc.
-
-Kt qu: Do c Semaphore kha li, ch duy nht 1 ca s t v thnh cng ([THANH CONG]). 2 ca s cn li s b block (ch) cho n khi ca s kia t xong, sau  kim tra thy gh  b i sang [ X] nn s bo [THAT BAI].
-
-6. Kt lun
-Shared Memory l c ch IPC c tc  nhanh nht do cc tin trnh chia s chung vng nh vt l.
-
-Tuy nhin, v cc tin trnh truy cp ng thi, bt buc phi s dng Semaphore  ng b ha, bo v d liu, trnh hin tng tranh chp (Race Condition) lm hng d liu h thng.
-
-7. ng dn GitHub
+## 7. Duong dan GitHub
 https://github.com/FAT241/LeNhuanPhat_24IT197_SharedMemory_IPC
